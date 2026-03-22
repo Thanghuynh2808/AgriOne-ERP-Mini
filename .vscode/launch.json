@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Odoo 19: AgriOne ERP Mini",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/odoo/odoo-bin",
+      "args": [
+        "-c", "${workspaceFolder}/odoo.conf",
+        "-d", "agrione_db",
+        "-i", "agrione_core"
+      ],
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/odoo:${workspaceFolder}/custom_addons"
+      }
+    }
+  ]
+}

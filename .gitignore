@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+build/
+dist/
+
+# Odoo
+.odoo_data/
+odoo/
+*.log
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
