@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Main Category -->
+        <record id="cat_agriculture" model="product.category">
+            <field name="name">Nông nghiệp (AgriOne)</field>
+        </record>
+
+        <!-- Sub Categories -->
+        <record id="cat_supplies" model="product.category">
+            <field name="name">Vật tư (Supplies)</field>
+            <field name="parent_id" ref="cat_agriculture"/>
+        </record>
+
+        <record id="cat_seeds" model="product.category">
+            <field name="name">Giống (Seeds/Breeds)</field>
+            <field name="parent_id" ref="cat_agriculture"/>
+        </record>
+
+        <record id="cat_finished_goods" model="product.category">
+            <field name="name">Thành phẩm (Finished Goods)</field>
+            <field name="parent_id" ref="cat_agriculture"/>
+        </record>
+    </data>
+</odoo>

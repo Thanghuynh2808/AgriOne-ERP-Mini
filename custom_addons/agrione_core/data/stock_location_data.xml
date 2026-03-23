@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Main Farm Management Location -->
+        <record id="location_farm_management" model="stock.location">
+            <field name="name">Trang trại AgriOne</field>
+            <field name="location_id" ref="stock.stock_location_stock"/>
+            <field name="usage">internal</field>
+            <field name="x_is_farm_zone" eval="True"/>
+        </record>
+
+        <!-- Sub Locations -->
+        <record id="location_chuong_a" model="stock.location">
+            <field name="name">Chuồng Heo A</field>
+            <field name="location_id" ref="location_farm_management"/>
+            <field name="usage">internal</field>
+            <field name="x_is_farm_zone" eval="True"/>
+        </record>
+
+        <record id="location_lo_dat_01" model="stock.location">
+            <field name="name">Lô Đất Trồng 01</field>
+            <field name="location_id" ref="location_farm_management"/>
+            <field name="usage">internal</field>
+            <field name="x_is_farm_zone" eval="True"/>
+        </record>
+    </data>
+</odoo>
