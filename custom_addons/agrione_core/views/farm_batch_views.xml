@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_farm_batch_form" model="ir.ui.view">
+        <field name="name">farm.batch.form</field>
+        <field name="model">farm.batch</field>
+        <field name="arch" type="xml">
+            <form string="Lứa Nuôi / Mùa Vụ">
+                <header>
+                    <button name="action_start" string="Bắt đầu thực hiện" type="object" invisible="state != 'draft'" class="oe_highlight"/>
+                    <button name="action_done" string="Xác nhận Thu Hoạch" type="object" invisible="state != 'in_progress'" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" nolabel="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="manager_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="expected_harvest_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tiêu Hao (Vật Tư / Thức Ăn) hằng ngày">
+                            <field name="consumption_ids" readonly="state == 'draft'">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="picking_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                            <p class="text-muted" invisible="state != 'draft'">
+                                Bạn không thể điền tiêu hao khi lứa nuôi đang ở trạng thái 'Mới'. Vui lòng bấm 'Bắt đầu thực hiện'.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_farm_batch_tree" model="ir.ui.view">
+        <field name="name">farm.batch.list</field>
+        <field name="model">farm.batch</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách Mùa Vụ/ Lứa Nuôi">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="start_date"/>
+                <field name="expected_harvest_date" optional="show"/>
+                <field name="manager_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'in_progress'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_farm_batch" model="ir.actions.act_window">
+        <field name="name">Cây trồng / Vật nuôi</field>
+        <field name="res_model">farm.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Bắt đầu mùa vụ / lứa nuôi đầu tiên của bạn
+            </p>
+            <p>
+                Quản lý lịch chăm sóc và nguồn tiêu hao vật tư hiệu quả với AgriOne.
+            </p>
+        </field>
+    </record>
+
+    <!-- Top menu item -->
+    <menuitem id="menu_farm_root" name="Trang Trại" web_icon="agrione_core,static/description/icon.png" sequence="10"/>
+
+    <menuitem id="menu_farm_batch" name="Danh sách Lứa nuôi" parent="menu_farm_root" action="action_farm_batch" sequence="10"/>
+    
+    <!-- Link vào Menu Inventory (Kho) để dễ access nếu muốn -->
+    <menuitem id="menu_farm_in_inventory" name="Lứa Nuôi Thực Địa" parent="stock.menu_stock_root" action="action_farm_batch" sequence="5"/>
+
+</odoo>

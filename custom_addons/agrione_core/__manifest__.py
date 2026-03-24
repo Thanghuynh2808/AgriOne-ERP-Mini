@@ -8,14 +8,16 @@
         - Tùy biến quản lý vật tư và giống.
         - Phân bổ vị trí kho thực địa.
     """,
-    'depends': ['base', 'sale_management', 'purchase', 'stock', 'contacts'],
+    'depends': ['base', 'sale_management', 'purchase', 'stock', 'contacts', 'mail'],
     'data': [
         'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
         'data/product_category_data.xml',
         'data/product_demo_data.xml',
         'data/stock_location_data.xml',
         'views/product_views.xml',
         'views/stock_location_views.xml',
+        'views/farm_batch_views.xml',
     ],
     'installable': True,
     'application': True,

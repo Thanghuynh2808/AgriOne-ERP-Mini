@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_product_template_all,product.template,product.model_product_template,,1,1,1,1
 access_stock_location_all,stock.location,stock.model_stock_location,,1,1,1,1
+access_farm_batch_user,farm.batch,model_farm_batch,,1,1,1,1
+access_farm_consumption_user,farm.consumption,model_farm_consumption,,1,1,1,1
