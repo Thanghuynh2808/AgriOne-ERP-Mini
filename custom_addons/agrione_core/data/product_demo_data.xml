@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <!-- 1. Heo Rừng Giống (Loại: Giống) -->
         <record id="product_heo_giong" model="product.template">
             <field name="name">Heo Rừng Giống (Đực)</field>
             <field name="categ_id" ref="cat_seeds"/>
-            <field name="type">consu</field>
+            <field name="type">storable</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">2500000.0</field>
             <field name="standard_price">2000000.0</field>
@@ -18,7 +18,7 @@
         <record id="product_cam_heo" model="product.template">
             <field name="name">Cám Hỗn Hợp Heo Con (Bao 20kg)</field>
             <field name="categ_id" ref="cat_supplies"/>
-            <field name="type">consu</field>
+            <field name="type">storable</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">450000.0</field>
             <!-- Custom fields -->
@@ -31,12 +31,58 @@
         <record id="product_thit_heo" model="product.template">
             <field name="name">Thịt Heo Rừng Móc Hàm</field>
             <field name="categ_id" ref="cat_finished_goods"/>
-            <field name="type">consu</field>
+            <field name="type">storable</field>
             <field name="uom_id" ref="uom.product_uom_kgm"/>
             <field name="list_price">180000.0</field>
             <!-- Custom fields -->
             <field name="x_agri_type">finished_good</field>
             <field name="x_storage_conditions">Kho đông lạnh -18 độ C.</field>
+        </record>
+        <!-- 4. Hạt giống Cà chua Bi (Loại: Giống) -->
+        <record id="product_hat_ca_chua" model="product.template">
+            <field name="name">Hạt giống Cà chua Bi (Gói 100 hạt)</field>
+            <field name="categ_id" ref="cat_seeds"/>
+            <field name="type">storable</field>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="list_price">50000.0</field>
+            <field name="standard_price">30000.0</field>
+            <field name="x_agri_type">seed</field>
+            <field name="x_storage_conditions">Nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.</field>
+        </record>
+
+        <!-- 5. Phân bón NPK chuyên cho Cà chua (Loại: Vật tư) -->
+        <record id="product_phan_ca_chua" model="product.template">
+            <field name="name">Phân bón NPK 15-15-15 (Bao 5kg)</field>
+            <field name="categ_id" ref="cat_supplies"/>
+            <field name="type">storable</field>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="list_price">150000.0</field>
+            <field name="x_agri_type">supply</field>
+            <field name="x_active_ingredient">N-P-K: 15-15-15</field>
+            <field name="x_storage_conditions">Nơi khô ráo, để xa tầm tay trẻ em.</field>
+        </record>
+
+        <!-- 6. Thuốc bảo vệ thực vật sinh học (Loại: Vật tư) -->
+        <record id="product_thuoc_ca_chua" model="product.template">
+            <field name="name">Chế phẩm Sinh học trừ sâu (Chai 500ml)</field>
+            <field name="categ_id" ref="cat_supplies"/>
+            <field name="type">storable</field>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="list_price">85000.0</field>
+            <field name="x_agri_type">supply</field>
+            <field name="x_active_ingredient">Vi khuẩn Bacillus Thuringiensis</field>
+            <field name="x_storage_conditions">Nơi mát mẻ, tránh ánh nắng mặt trời.</field>
+        </record>
+
+        <!-- 7. Cà chua Bi Thành Phẩm (Loại: Thành phẩm) -->
+        <record id="product_ca_chua_tuoi" model="product.template">
+            <field name="name">Cà chua Bi Hữu cơ (Khay 500g)</field>
+            <field name="categ_id" ref="cat_finished_goods"/>
+            <field name="type">storable</field>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="list_price">35000.0</field>
+            <field name="x_agri_type">finished_good</field>
+            <field name="x_storage_conditions">Bảo quản ngăn mát tủ lạnh 5-10 độ C.</field>
         </record>
     </data>
 </odoo>

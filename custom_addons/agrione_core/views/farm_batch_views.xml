@@ -18,17 +18,22 @@
                     </div>
                     <group>
                         <group>
-                            <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="manager_id" widget="many2one_avatar_user"/>
+                            <field name="product_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
+                            <field name="location_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
+                            <field name="manager_id" widget="many2one_avatar_user" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="start_date"/>
                             <field name="expected_harvest_date"/>
+                            <field name="analytic_account_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="total_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="gross_margin" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Tiêu Hao (Vật Tư / Thức Ăn) hằng ngày">
+                        <page string="Tiêu Hao (Vật Tư / Thức Ăn)">
                             <field name="consumption_ids" readonly="state == 'draft'">
                                 <list editable="bottom">
                                     <field name="date"/>
@@ -39,6 +44,22 @@
                             </field>
                             <p class="text-muted" invisible="state != 'draft'">
                                 Bạn không thể điền tiêu hao khi lứa nuôi đang ở trạng thái 'Mới'. Vui lòng bấm 'Bắt đầu thực hiện'.
+                            </p>
+                        </page>
+                        <page string="Thu Hoạch Thành Phẩm">
+                            <field name="harvest_ids" readonly="state != 'in_progress'">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="unit_cost" readonly="1" force_save="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="picking_id" readonly="1" optional="show"/>
+                                    <button name="action_harvest" string="Nhập Kho" type="object" icon="fa-check" invisible="picking_id != False" class="btn-primary"/>
+                                </list>
+                            </field>
+                            <p class="text-muted" invisible="state == 'in_progress'">
+                                Chỉ có thể thu hoạch khi lứa nuôi 'Đang thực hiện'.
                             </p>
                         </page>
                     </notebook>

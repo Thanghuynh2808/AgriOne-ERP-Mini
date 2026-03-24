@@ -8,7 +8,7 @@
         - Tùy biến quản lý vật tư và giống.
         - Phân bổ vị trí kho thực địa.
     """,
-    'depends': ['base', 'sale_management', 'purchase', 'stock', 'contacts', 'mail'],
+    'depends': ['base', 'sale_management', 'purchase', 'stock', 'contacts', 'mail', 'account', 'analytic'],
     'data': [
         'security/ir.model.access.csv',
         'data/ir_sequence_data.xml',

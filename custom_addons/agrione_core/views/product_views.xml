@@ -8,6 +8,11 @@
             <xpath expr="//field[@name='type']" position="after">
                 <field name="x_agri_type" widget="radio" options="{'horizontal': true}"/>
             </xpath>
+            <xpath expr="//field[@name='is_storable']" position="after">
+                <field name="tracking" widget="radio" string="Phương thức Theo dõi" 
+                       invisible="not is_storable"
+                       help="Chọn cách theo dõi hàng tồn kho: Theo Lô (Seeds/Supplies) hoặc Theo Sê-ri (Breeds)."/>
+            </xpath>
             <xpath expr="//page[@name='general_information']//group[@name='group_general']" position="inside">
                 <field name="x_storage_conditions" placeholder="Nơi khô ráo..."/>
                 <field name="x_active_ingredient" placeholder="NPK 20-20-15..."/>

@@ -18,8 +18,32 @@ class FarmBatch(models.Model):
         ('done', 'Đã thu hoạch'),
     ], string='Trạng Thái', default='draft', tracking=True)
     manager_id = fields.Many2one('res.users', string='Người Phụ Trách', default=lambda self: self.env.user, tracking=True)
+    company_id = fields.Many2one('res.company', string='Công ty', default=lambda self: self.env.company)
+    currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
     
+    analytic_account_id = fields.Many2one('account.analytic.account', string='Tài Khoản Kế Toán', readonly=True, copy=False, tracking=True)
+    
+    total_cost = fields.Monetary(string='Tổng Chi Phí Thực Tế', compute='_compute_financials', currency_field='currency_id')
+    total_revenue = fields.Monetary(string='Tổng Doanh Thu', compute='_compute_financials', currency_field='currency_id')
+    gross_margin = fields.Monetary(string='Lãi/(Lỗ)', compute='_compute_financials', currency_field='currency_id')
+
     consumption_ids = fields.One2many('farm.consumption', 'batch_id', string='Lịch sử Tiêu Hao')
+    harvest_ids = fields.One2many('farm.harvest', 'batch_id', string='Lịch sử Thu Hoạch')
+
+    @api.depends('analytic_account_id', 'consumption_ids')
+    def _compute_financials(self):
+        for record in self:
+            if record.analytic_account_id:
+                lines = self.env['account.analytic.line'].search([('account_id', '=', record.analytic_account_id.id)])
+                cost = sum(l.amount for l in lines if l.amount < 0)
+                revenue = sum(l.amount for l in lines if l.amount > 0)
+                record.total_cost = abs(cost)
+                record.total_revenue = revenue
+                record.gross_margin = revenue + cost
+            else:
+                record.total_cost = 0.0
+                record.total_revenue = 0.0
+                record.gross_margin = 0.0
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -30,6 +54,18 @@ class FarmBatch(models.Model):
 
     def action_start(self):
         for record in self:
+            if not record.analytic_account_id:
+                plan = self.env['account.analytic.plan'].sudo().search([], limit=1)
+                if not plan:
+                    plan = self.env['account.analytic.plan'].sudo().create({'name': 'Kế toán Trang trại'})
+                
+                analytic_acc = self.env['account.analytic.account'].sudo().create({
+                    'name': record.name,
+                    'plan_id': plan.id,
+                    'company_id': record.company_id.id,
+                })
+                record.analytic_account_id = analytic_acc.id
+
             record.state = 'in_progress'
 
     def action_done(self):
@@ -56,31 +92,116 @@ class FarmConsumption(models.Model):
     def _create_stock_picking(self):
         StockMove = self.env['stock.move']
         
-        # Lấy địa điểm tiêu hao ảo / inventory loss
         scrap_location = self.env['stock.location'].search([('usage', '=', 'inventory'), ('company_id', 'in', [self.env.company.id, False])], limit=1)
         dest_location_id = scrap_location.id if scrap_location else self.env.ref('stock.location_inventory').id
 
         for record in self:
             if not record.picking_id and record.batch_id.state == 'in_progress':
-                # Tạo trực tiếp stock.move và validate nó luôn (Trừ kho ngay lập tức)
                 move = StockMove.create({
-                    'reference': f'Tiêu hao cho {record.batch_id.name}',
+                    'description_picking': f'Tiêu hao cho {record.batch_id.name}',
                     'product_id': record.product_id.id,
                     'product_uom_qty': record.quantity,
                     'product_uom': record.product_id.uom_id.id,
                     'location_id': record.batch_id.location_id.id,
                     'location_dest_id': dest_location_id,
-                    'origin': record.batch_id.name,
                 })
                 move._action_confirm()
 
-                # Ghi nhận số lượng hoàn thành trực tiếp trên move (Odoo 17+ hỗ trợ set quantity thảng trên move)
                 move.quantity = record.quantity
                 move.picked = True
                 move._action_done()
                 
-                # Link vào dòng tiêu hao (trong workflow này ta tạo Picking để dễ gắn kết hơn, 
-                # nhưng dùng Stock Move trực tiếp cũng là 1 cách tốt). 
-                # Ở đây chúng ta gán picking_id nều move có sinh ra picking, nếu k thì có thể bỏ qua.
                 if move.picking_id:
                     record.picking_id = move.picking_id.id
+                
+                if record.batch_id.analytic_account_id:
+                    unit_price = record.product_id.standard_price or record.product_id.list_price or 0.0
+                    cost = record.quantity * unit_price
+                    
+                    self.env['account.analytic.line'].sudo().create({
+                        'name': f'Tiêu hao vật tư: {record.product_id.name}',
+                        'account_id': record.batch_id.analytic_account_id.id,
+                        'amount': -cost,
+                        'date': record.date,
+                        'product_id': record.product_id.id,
+                        'product_uom_id': record.product_id.uom_id.id,
+                        'unit_amount': record.quantity,
+                        'company_id': record.batch_id.company_id.id,
+                    })
+class FarmHarvest(models.Model):
+    _name = 'farm.harvest'
+    _description = 'Lịch sử Thu Hoạch'
+
+    batch_id = fields.Many2one('farm.batch', string='Lứa Nuôi', required=True, ondelete='cascade')
+    company_id = fields.Many2one('res.company', string='Công ty', related='batch_id.company_id', store=True)
+    currency_id = fields.Many2one('res.currency', string='Tiền tệ', related='company_id.currency_id')
+    product_id = fields.Many2one('product.product', string='Thành Phẩm', domain=[('product_tmpl_id.x_agri_type', '=', 'finished_good')], required=True)
+    quantity = fields.Float(string='Số Lượng Thu Hoạch (Kg/Con)', required=True, default=1.0)
+    date = fields.Date(string='Ngày Thu Hoạch', default=fields.Date.context_today)
+    unit_cost = fields.Float(string='Giá Vốn/Đơn Vị', compute='_compute_unit_cost', store=True)
+    picking_id = fields.Many2one('stock.picking', string='Phiếu Nhập Kho', readonly=True)
+
+    @api.depends('batch_id.total_cost', 'quantity')
+    def _compute_unit_cost(self):
+        for record in self:
+            if record.quantity > 0:
+                record.unit_cost = record.batch_id.total_cost / record.quantity
+            else:
+                record.unit_cost = 0.0
+
+    def action_harvest(self):
+        StockMove = self.env['stock.move']
+        StockPicking = self.env['stock.picking']
+        for record in self:
+            if not record.picking_id:
+                picking_type = self.env['stock.picking.type'].search([('code', '=', 'incoming'), ('company_id', '=', record.company_id.id)], limit=1)
+                
+                dest_location = self.env.ref('stock.stock_location_stock', raise_if_not_found=False)
+                if not dest_location:
+                    dest_location = self.env['stock.location'].search([('usage', '=', 'internal'), ('company_id', '=', record.company_id.id)], limit=1)
+                
+                src_location = self.env['stock.location'].search([('usage', '=', 'production'), ('company_id', 'in', [record.company_id.id, False])], limit=1)
+                if not src_location:
+                    src_location = self.env.ref('stock.location_production')
+
+                picking = StockPicking.create({
+                    'picking_type_id': picking_type.id,
+                    'location_id': src_location.id,
+                    'location_dest_id': dest_location.id if dest_location else record.batch_id.location_id.id,
+                    'origin': record.batch_id.name,
+                })
+
+                move = StockMove.create({
+                    'description_picking': f'Thu hoạch {record.batch_id.name}',
+                    'picking_id': picking.id,
+                    'product_id': record.product_id.id,
+                    'product_uom_qty': record.quantity,
+                    'product_uom': record.product_id.uom_id.id,
+                    'location_id': src_location.id,
+                    'location_dest_id': dest_location.id if dest_location else record.batch_id.location_id.id,
+                })
+
+                picking.action_confirm()
+                picking.action_assign()
+                
+                for move in picking.move_ids:
+                    move.quantity = record.quantity
+                    move.picked = True
+                
+                picking.button_validate()
+
+                record.picking_id = picking.id
+                
+                if record.batch_id.analytic_account_id:
+                    revenue_value = record.quantity * record.product_id.list_price
+                    if revenue_value > 0:
+                        self.env['account.analytic.line'].sudo().create({
+                            'name': f'Thu hoạch thành phẩm: {record.product_id.name}',
+                            'account_id': record.batch_id.analytic_account_id.id,
+                            'amount': revenue_value,
+                            'date': record.date,
+                            'product_id': record.product_id.id,
+                            'product_uom_id': record.product_id.uom_id.id,
+                            'unit_amount': record.quantity,
+                            'company_id': record.company_id.id,
+                        })
