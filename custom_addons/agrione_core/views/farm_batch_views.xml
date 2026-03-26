@@ -87,10 +87,33 @@
         </field>
     </record>
 
+    <record id="view_farm_batch_search" model="ir.ui.view">
+        <field name="name">farm.batch.search</field>
+        <field name="model">farm.batch</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Lứa nuôi">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="manager_id"/>
+                <filter string="Đang thực hiện" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Mới" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đã thu hoạch" name="done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Của tôi" name="my_batches" domain="[('manager_id', '=', uid)]"/>
+                <group>
+                    <filter string="Trạng thái" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Giống" name="group_by_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_farm_batch" model="ir.actions.act_window">
         <field name="name">Cây trồng / Vật nuôi</field>
         <field name="res_model">farm.batch</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_farm_batch_search"/>
+        <field name="context">{'search_default_in_progress': 1, 'search_default_my_batches': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Bắt đầu mùa vụ / lứa nuôi đầu tiên của bạn

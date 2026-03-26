@@ -67,10 +67,32 @@ class FarmBatch(models.Model):
                 record.analytic_account_id = analytic_acc.id
 
             record.state = 'in_progress'
+            
+            # Tự động tạo một Hoạt động nhắc nhở cho Người phụ trách
+            record.activity_schedule(
+                'mail.mail_activity_data_todo',
+                user_id=record.manager_id.id,
+                summary=f'Bắt đầu theo dõi lứa {record.name}',
+                note=f'Lứa nuôi {record.product_id.name} đã bắt đầu. Vui lòng cập nhật nhật ký tiêu hao hàng ngày.'
+            )
 
     def action_done(self):
         for record in self:
             record.state = 'done'
+            # 1. Đánh dấu các hoạt động liên quan là đã hoàn thành
+            record.activity_feedback(['mail.mail_activity_data_todo'])
+            
+            # 2. Gửi thông báo cho Chủ trang trại (Manager)
+            # Tìm tất cả những người trong nhóm Manager để gửi tin nhắn
+            manager_group = self.env.ref('agrione_core.group_farm_manager')
+            manager_partners = manager_group.users.partner_id
+            
+            record.message_post(
+                body=f'📣 <b>Thông báo:</b> Lứa nuôi <b>{record.name}</b> ({record.product_id.name}) đã hoàn thành thu hoạch bởi {self.env.user.name}. Mời sếp vào kiểm tra quyết toán.',
+                partner_ids=manager_partners.ids,
+                message_type='notification',
+                subtype_xmlid='mail.mt_comment'
+            )
         
         # Sau khi xong, mở wizard hỏi in báo cáo (chỉ áp dụng khi bấm trên form - single record)
         if len(self) == 1:
