@@ -8,6 +8,8 @@
                 <header>
                     <button name="action_start" string="Bắt đầu thực hiện" type="object" invisible="state != 'draft'" class="oe_highlight"/>
                     <button name="action_done" string="Xác nhận Thu Hoạch" type="object" invisible="state != 'in_progress'" class="oe_highlight"/>
+                    <!-- Nút In báo cáo -->
+                    <button name="%(agrione_core.action_report_farm_batch_closure)d" string="In Báo cáo Quyết toán" type="action" class="btn-primary" invisible="state != 'done'" icon="fa-print"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
                 </header>
                 <sheet>

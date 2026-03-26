@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_farm_batch_close_wizard_form" model="ir.ui.view">
+        <field name="name">farm.batch.close.wizard.form</field>
+        <field name="model">farm.batch.close.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Thông báo">
+                <sheet>
+                    <div class="text-center">
+                        <field name="message" readonly="1" nolabel="1" class="h4"/>
+                    </div>
+                    <footer>
+                        <button name="action_print_report" string="In Báo cáo ngay" type="object" class="btn-primary" icon="fa-print"/>
+                        <button string="Để sau" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

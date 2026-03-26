@@ -4,3 +4,4 @@ access_stock_location_all,stock.location,stock.model_stock_location,,1,1,1,1
 access_farm_batch_user,farm.batch,model_farm_batch,,1,1,1,1
 access_farm_consumption_user,farm.consumption,model_farm_consumption,,1,1,1,1
 access_farm_harvest_user,farm.harvest,model_farm_harvest,,1,1,1,1
+access_farm_batch_close_wizard_user,farm.batch.close.wizard,model_farm_batch_close_wizard,,1,1,1,1

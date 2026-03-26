@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Cấu hình Nút in báo cáo (Report Action) -->
+    <record id="action_report_farm_batch_closure" model="ir.actions.report">
+        <field name="name">Báo cáo Quyết toán Lứa nuôi</field>
+        <field name="model">farm.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">agrione_core.report_farm_batch_closure</field>
+        <field name="report_file">agrione_core.report_farm_batch_closure</field>
+        <field name="print_report_name">'Báo_Cáo_Quyết_Toán_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_farm_batch"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 2. Giao diện báo cáo (QWeb Template) -->
+    <template id="report_farm_batch_closure">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        
+                        <!-- Tiêu đề -->
+                        <h2 class="text-center mt-4 mb-4" style="color: #2F4F4F;"><strong>BÁO CÁO TỔNG KẾT LỨA NUÔI</strong></h2>
+                        
+                        <!-- Thông tin chung -->
+                        <div class="row pt-3 pb-3" style="border-bottom: 2px solid #e9ecef; margin-bottom: 20px;">
+                            <div class="col-4">
+                                <strong>Mã Lứa:</strong> <span t-field="o.name"/><br/>
+                                <strong>Giống / Cây:</strong> <span t-field="o.product_id.name"/><br/>
+                                <strong>Trách nhiệm:</strong> <span t-field="o.manager_id.name"/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Khu vực:</strong> <span t-field="o.location_id.name"/><br/>
+                                <strong>Ngày bắt đầu:</strong> <span t-field="o.start_date"/><br/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Công ty:</strong> <span t-field="o.company_id.name"/><br/>
+                                <strong>Trạng thái:</strong> 
+                                <t t-if="o.state == 'draft'">Mới lên kế hoạch</t>
+                                <t t-if="o.state == 'in_progress'">Đang thực hiện</t>
+                                <t t-if="o.state == 'done'">Đã thu hoạch</t>
+                            </div>
+                        </div>
+
+                        <!-- 1. CHI PHÍ ĐẦU VÀO (Nhật ký Tiêu hao) -->
+                        <h4 style="color: #8B0000; margin-top: 30px;">1. NHẬT KÝ TIÊU HAO (CHI PHÍ)</h4>
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr style="background-color: #f7f7f7;">
+                                    <th>Ngày</th>
+                                    <th>Vật Tư</th>
+                                    <th class="text-right">Số Lượng</th>
+                                    <th class="text-right">Ước tính Giá trị (*)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.consumption_ids" t-as="con">
+                                    <td><span t-field="con.date"/></td>
+                                    <td><span t-field="con.product_id.name"/></td>
+                                    <td class="text-right">
+                                        <span t-field="con.quantity"/> <span t-field="con.product_id.uom_id.name"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <!-- Do chưa lưu giá vốn trực tiếp trên dòng tiêu hao, ta dựa vào giá vốn chuẩn của vật tư -->
+                                        <t t-set="est_cost" t-value="con.quantity * (con.product_id.standard_price or con.product_id.list_price)"/>
+                                        <span t-esc="est_cost" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-muted"><small><i>(*) Giá trị tiêu hao ước tính tại thời điểm in báo cáo.</i></small></p>
+
+                        <!-- 2. ĐẦU RA (Nhật ký Thu hoạch) -->
+                        <h4 style="color: #006400; margin-top: 30px;">2. KẾT QUẢ THU HOẠCH</h4>
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr style="background-color: #f7f7f7;">
+                                    <th>Ngày</th>
+                                    <th>Thành Phẩm</th>
+                                    <th class="text-right">Sản Lượng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.harvest_ids" t-as="har">
+                                    <td><span t-field="har.date"/></td>
+                                    <td><span t-field="har.product_id.name"/></td>
+                                    <td class="text-right">
+                                        <span t-field="har.quantity"/> <span t-field="har.product_id.uom_id.name"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 3. TÀI CHÍNH (P&L) -->
+                        <h4 style="color: #00008B; margin-top: 30px;">3. TỔNG KẾT TÀI CHÍNH</h4>
+                        <div class="row pt-2 pb-2" style="background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 5px;">
+                            <div class="col-12 mt-2">
+                                <p style="font-size: 1.1em;">
+                                    <strong>Tổng Chi Phí (Kế Toán):</strong> 
+                                    <span style="color: #8B0000; font-weight: bold; float: right;" t-field="o.total_cost" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </p>
+                                <p style="font-size: 1.1em;">
+                                    <strong>Tổng Doanh Thu (Ước Tính):</strong> 
+                                    <span style="color: #006400; font-weight: bold; float: right;" t-field="o.total_revenue" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </p>
+                                <hr style="border-color: #999;"/>
+                                <p style="font-size: 1.4em;">
+                                    <strong>LỢI NHUẬN TỔNG MẺ (P&amp;L):</strong> 
+                                    <span t-attf-style="color: #{'#006400' if o.gross_margin &gt;= 0 else '#8B0000'}; font-weight: bold; float: right;">
+                                        <span t-field="o.gross_margin" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-right">
+                            <p><strong>Người Lập Báo Cáo</strong></p>
+                            <br/><br/><br/>
+                            <p><i>Xác nhận điện tử bởi Hệ thống AgriOne ERP Mini</i></p>
+                        </div>
+                        
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

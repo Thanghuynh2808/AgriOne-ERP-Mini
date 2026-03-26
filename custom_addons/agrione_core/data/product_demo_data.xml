@@ -5,7 +5,8 @@
         <record id="product_heo_giong" model="product.template">
             <field name="name">Heo Rừng Giống (Đực)</field>
             <field name="categ_id" ref="cat_seeds"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">2500000.0</field>
             <field name="standard_price">2000000.0</field>
@@ -18,7 +19,8 @@
         <record id="product_cam_heo" model="product.template">
             <field name="name">Cám Hỗn Hợp Heo Con (Bao 20kg)</field>
             <field name="categ_id" ref="cat_supplies"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">450000.0</field>
             <!-- Custom fields -->
@@ -31,7 +33,8 @@
         <record id="product_thit_heo" model="product.template">
             <field name="name">Thịt Heo Rừng Móc Hàm</field>
             <field name="categ_id" ref="cat_finished_goods"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_kgm"/>
             <field name="list_price">180000.0</field>
             <!-- Custom fields -->
@@ -42,7 +45,8 @@
         <record id="product_hat_ca_chua" model="product.template">
             <field name="name">Hạt giống Cà chua Bi (Gói 100 hạt)</field>
             <field name="categ_id" ref="cat_seeds"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">50000.0</field>
             <field name="standard_price">30000.0</field>
@@ -54,7 +58,8 @@
         <record id="product_phan_ca_chua" model="product.template">
             <field name="name">Phân bón NPK 15-15-15 (Bao 5kg)</field>
             <field name="categ_id" ref="cat_supplies"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">150000.0</field>
             <field name="x_agri_type">supply</field>
@@ -66,7 +71,8 @@
         <record id="product_thuoc_ca_chua" model="product.template">
             <field name="name">Chế phẩm Sinh học trừ sâu (Chai 500ml)</field>
             <field name="categ_id" ref="cat_supplies"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">85000.0</field>
             <field name="x_agri_type">supply</field>
@@ -78,7 +84,8 @@
         <record id="product_ca_chua_tuoi" model="product.template">
             <field name="name">Cà chua Bi Hữu cơ (Khay 500g)</field>
             <field name="categ_id" ref="cat_finished_goods"/>
-            <field name="type">storable</field>
+            <field name="type">consu</field>
+            <field name="is_storable">True</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
             <field name="list_price">35000.0</field>
             <field name="x_agri_type">finished_good</field>

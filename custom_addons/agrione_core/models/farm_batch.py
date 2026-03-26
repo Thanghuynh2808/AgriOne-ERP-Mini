@@ -71,6 +71,19 @@ class FarmBatch(models.Model):
     def action_done(self):
         for record in self:
             record.state = 'done'
+        
+        # Sau khi xong, mở wizard hỏi in báo cáo (chỉ áp dụng khi bấm trên form - single record)
+        if len(self) == 1:
+            return {
+                'name': 'Quyết toán hoàn tất',
+                'type': 'ir.actions.act_window',
+                'res_model': 'farm.batch.close.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {
+                    'default_batch_id': self.id,
+                }
+            }
 
 
 class FarmConsumption(models.Model):
