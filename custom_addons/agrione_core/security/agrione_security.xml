@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Định nghĩa Category (Nhóm lớn) -->
+    <record id="module_category_agriculture" model="ir.module.category">
+        <field name="name">Quản lý Trang trại</field>
+        <field name="description">Hệ thống phân quyền cho quản lý nông nghiệp</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- 2. Định nghĩa Privilege (Đặc quyền - Trung gian trong Odoo 19) -->
+    <record id="privilege_agriculture_user" model="res.groups.privilege">
+        <field name="name">Quyền truy cập AgriOne</field>
+        <field name="category_id" ref="module_category_agriculture"/>
+        <field name="description">Quyết định mức độ truy cập vào hệ thống trang trại.</field>
+    </record>
+
+    <!-- 3. Nhóm Người làm công (Worker) -->
+    <record id="group_farm_worker" model="res.groups">
+        <field name="name">Người làm công</field>
+        <field name="privilege_id" ref="privilege_agriculture_user"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Chỉ thực hiện ghi nhật ký tiêu hao và thu hoạch thực địa.</field>
+    </record>
+
+    <!-- 4. Nhóm Chủ trang trại (Manager) -->
+    <record id="group_farm_manager" model="res.groups">
+        <field name="name">Chủ trang trại (Quản lý)</field>
+        <field name="privilege_id" ref="privilege_agriculture_user"/>
+        <field name="implied_ids" eval="[(4, ref('group_farm_worker'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Toàn quyền quản lý, xem báo cáo tài chính và cấu hình hệ thống.</field>
+    </record>
+</odoo>

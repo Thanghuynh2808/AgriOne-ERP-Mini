@@ -8,8 +8,8 @@
                 <header>
                     <button name="action_start" string="Bắt đầu thực hiện" type="object" invisible="state != 'draft'" class="oe_highlight"/>
                     <button name="action_done" string="Xác nhận Thu Hoạch" type="object" invisible="state != 'in_progress'" class="oe_highlight"/>
-                    <!-- Nút In báo cáo -->
-                    <button name="%(agrione_core.action_report_farm_batch_closure)d" string="In Báo cáo Quyết toán" type="action" class="btn-primary" invisible="state != 'done'" icon="fa-print"/>
+                    <!-- Nút In báo cáo - Chỉ sếp thấy -->
+                    <button name="%(agrione_core.action_report_farm_batch_closure)d" string="In Báo cáo Quyết toán" type="action" class="btn-primary" invisible="state != 'done'" icon="fa-print" groups="agrione_core.group_farm_manager"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
                 </header>
                 <sheet>
@@ -27,11 +27,11 @@
                         <group>
                             <field name="start_date"/>
                             <field name="expected_harvest_date"/>
-                            <field name="analytic_account_id"/>
+                            <field name="analytic_account_id" groups="agrione_core.group_farm_manager"/>
                             <field name="currency_id" invisible="1"/>
-                            <field name="total_cost" widget="monetary" options="{'currency_field': 'currency_id'}"/>
-                            <field name="total_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
-                            <field name="gross_margin" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="total_cost" widget="monetary" options="{'currency_field': 'currency_id'}" groups="agrione_core.group_farm_manager"/>
+                            <field name="total_revenue" widget="monetary" options="{'currency_field': 'currency_id'}" groups="agrione_core.group_farm_manager"/>
+                            <field name="gross_margin" widget="monetary" options="{'currency_field': 'currency_id'}" groups="agrione_core.group_farm_manager"/>
                         </group>
                     </group>
                     <notebook>
@@ -55,7 +55,7 @@
                                     <field name="product_id" options="{'no_create': True}"/>
                                     <field name="quantity"/>
                                     <field name="currency_id" column_invisible="1"/>
-                                    <field name="unit_cost" readonly="1" force_save="1" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="unit_cost" readonly="1" force_save="1" widget="monetary" options="{'currency_field': 'currency_id'}" groups="agrione_core.group_farm_manager"/>
                                     <field name="picking_id" readonly="1" optional="show"/>
                                     <button name="action_harvest" string="Nhập Kho" type="object" icon="fa-check" invisible="picking_id != False" class="btn-primary"/>
                                 </list>

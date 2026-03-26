@@ -103,9 +103,10 @@ class FarmConsumption(models.Model):
         return consumptions
 
     def _create_stock_picking(self):
-        StockMove = self.env['stock.move']
+        # Sử dụng sudo() để cho phép công nhân thực hiện trừ kho mà không cần quyền Admin kho
+        StockMove = self.env['stock.move'].sudo()
         
-        scrap_location = self.env['stock.location'].search([('usage', '=', 'inventory'), ('company_id', 'in', [self.env.company.id, False])], limit=1)
+        scrap_location = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'), ('company_id', 'in', [self.env.company.id, False])], limit=1)
         dest_location_id = scrap_location.id if scrap_location else self.env.ref('stock.location_inventory').id
 
         for record in self:
@@ -139,7 +140,7 @@ class FarmConsumption(models.Model):
                         'product_id': record.product_id.id,
                         'product_uom_id': record.product_id.uom_id.id,
                         'unit_amount': record.quantity,
-                        'company_id': record.batch_id.company_id.id,
+                        'company_id': record.batch_id.company_id.id or self.env.company.id,
                     })
 class FarmHarvest(models.Model):
     _name = 'farm.harvest'
@@ -163,17 +164,18 @@ class FarmHarvest(models.Model):
                 record.unit_cost = 0.0
 
     def action_harvest(self):
-        StockMove = self.env['stock.move']
-        StockPicking = self.env['stock.picking']
+        # Sử dụng sudo() để xử lý luồng nhập kho thu hoạch cho công nhân
+        StockMove = self.env['stock.move'].sudo()
+        StockPicking = self.env['stock.picking'].sudo()
         for record in self:
             if not record.picking_id:
-                picking_type = self.env['stock.picking.type'].search([('code', '=', 'incoming'), ('company_id', '=', record.company_id.id)], limit=1)
+                picking_type = self.env['stock.picking.type'].sudo().search([('code', '=', 'incoming'), ('company_id', '=', record.company_id.id)], limit=1)
                 
                 dest_location = self.env.ref('stock.stock_location_stock', raise_if_not_found=False)
                 if not dest_location:
-                    dest_location = self.env['stock.location'].search([('usage', '=', 'internal'), ('company_id', '=', record.company_id.id)], limit=1)
+                    dest_location = self.env['stock.location'].sudo().search([('usage', '=', 'internal'), ('company_id', '=', record.company_id.id)], limit=1)
                 
-                src_location = self.env['stock.location'].search([('usage', '=', 'production'), ('company_id', 'in', [record.company_id.id, False])], limit=1)
+                src_location = self.env['stock.location'].sudo().search([('usage', '=', 'production'), ('company_id', 'in', [record.company_id.id, False])], limit=1)
                 if not src_location:
                     src_location = self.env.ref('stock.location_production')
 
@@ -216,5 +218,5 @@ class FarmHarvest(models.Model):
                             'product_id': record.product_id.id,
                             'product_uom_id': record.product_id.uom_id.id,
                             'unit_amount': record.quantity,
-                            'company_id': record.company_id.id,
+                            'company_id': record.company_id.id or self.env.company.id,
                         })

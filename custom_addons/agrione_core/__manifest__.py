@@ -10,7 +10,9 @@
     """,
     'depends': ['base', 'sale_management', 'purchase', 'stock', 'contacts', 'mail', 'account', 'analytic'],
     'data': [
+        'security/agrione_security.xml',
         'security/ir.model.access.csv',
+        'security/agrione_rules.xml',
         'wizard/farm_batch_close_wizard_views.xml',
         'data/ir_sequence_data.xml',
         'data/product_category_data.xml',
